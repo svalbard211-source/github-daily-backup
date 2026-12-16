@@ -1,13 +1,4 @@
-# GitHub Daily Backup
-
-[Français](README.md) · **English**
-
-Every day, a full copy of **all your GitHub repositories**, private ones included, on your computer or your Google Drive. If a repository gets deleted or overwritten, or your account has a problem, you still have your copy.
-
-- No setup: it finds your account by itself.
-- Never touches GitHub: it only reads.
-- Keeps one copy per day for 30 days, then removes the oldest.
-- Branches deleted on GitHub stay in the copy.
+# GitHub Daily Backup: full guide
 
 ## Install
 
@@ -71,4 +62,4 @@ Copies already made are not deleted.
 
 ## License
 
-[MIT](LICENSE): free to use, change and share.
+[MIT](../LICENSE): free to use, change and share.
