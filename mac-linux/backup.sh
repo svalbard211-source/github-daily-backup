@@ -22,7 +22,11 @@ done
 export PATH="$PATH:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin"
 export GIT_TERMINAL_PROMPT=0   # never wait for a password prompt
 
+case "$KEEP_DAYS" in ''|*[!0-9]*) echo "--keep-days must be a number"; exit 1 ;; esac
+
 BASE="$HOME/GitHub-Backup"
+# Sign-in saved by the installer, for runs started by cron
+if [ -z "${GH_TOKEN:-}" ] && [ -f "$BASE/.gh-token" ]; then export GH_TOKEN="$(cat "$BASE/.gh-token")"; fi
 MIRRORS="$BASE/mirrors"
 TODAY="$(date +%Y-%m-%d)"
 
@@ -55,6 +59,11 @@ for o in "${OWNERS[@]}"; do
     || { log "ERROR: cannot list the repositories of $o"; continue; }
   while IFS= read -r r; do [ -n "$r" ] && REPOS+=("$r"); done <<< "$list"
 done
+# remove duplicates when several owners overlap
+if [ ${#REPOS[@]} -gt 0 ]; then
+  mapfile_tmp="$(printf '%s\n' "${REPOS[@]}" | sort -u)"; REPOS=()
+  while IFS= read -r r; do [ -n "$r" ] && REPOS+=("$r"); done <<< "$mapfile_tmp"
+fi
 [ ${#REPOS[@]} -eq 0 ] && { log "Nothing to back up."; exit 1; }
 
 DAY="$DEST/$TODAY"

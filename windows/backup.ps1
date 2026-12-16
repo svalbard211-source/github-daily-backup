@@ -27,6 +27,12 @@ $git = Find-Exe 'git' @("$env:ProgramFiles\Git\cmd\git.exe", "$env:LOCALAPPDATA\
 
 # --- Destination: Google Drive for desktop if present, else Documents ---
 if (-not $Destination) {
+    foreach ($name in 'My Drive', 'Mon Drive') {   # "mirror" mode keeps Drive in the user folder
+        $p = Join-Path $env:USERPROFILE $name
+        if (Test-Path $p) { $Destination = Join-Path $p 'GitHub Backup'; break }
+    }
+}
+if (-not $Destination) {
     foreach ($d in Get-PSDrive -PSProvider FileSystem) {
         foreach ($name in 'My Drive', 'Mon Drive', 'Mi unidad', 'Meine Ablage', 'Il mio Drive') {
             $p = Join-Path $d.Root $name
@@ -70,6 +76,7 @@ foreach ($o in $Owner) {
     if ($LASTEXITCODE -ne 0 -or -not $json) { Log "ERROR: cannot list the repositories of $o"; continue }
     $repos += ($json | Out-String | ConvertFrom-Json) | ForEach-Object { $_.nameWithOwner }
 }
+$repos = @($repos | Select-Object -Unique)
 if ($repos.Count -eq 0) { Log 'Nothing to back up.'; exit 1 }
 
 $DayFolder = Join-Path $Destination $Today
